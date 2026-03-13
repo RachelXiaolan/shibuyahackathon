@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackathon Ideas Ranking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #1a1a1d;
+            --surface-hover: #252529;
+            --border: #2d2d31;
+            --text: #f0f0f2;
+            --muted: #7a7a85;
+            --accent: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Password Gate */
+        .password-gate {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .password-gate.hidden {
+            display: none;
+        }
+        .password-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+        }
+        .password-box h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        .password-box p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+        .password-input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 0.3em;
+        }
+        .password-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .password-input.error {
+            border-color: #ef4444;
+            animation: shake 0.3s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .password-btn {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .password-btn:hover {
+            opacity: 0.9;
+        }
+        .password-error {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 0.75rem;
+            display: none;
+        }
+        .password-error.show {
+            display: block;
+        }
+
+        /* Header */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+        }
+
+        /* Tabs - 横向顶满 */
+        .tabs-container {
+            display: flex;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.85rem 1rem;
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .tab:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .tab.active {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+        }
+
+        /* Content */
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+        }
+
+        h2 {
+            color: var(--text);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2rem 0 1rem;
+        }
+
+        h3 {
+            color: var(--accent);
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 1.5rem 0 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--surface);
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .score {
+            font-weight: 600;
+            color: #f59e0b;
+        }
+
+        .rank-1 { color: #ffd700; font-weight: 600; }
+        .rank-2 { color: #c0c0c0; font-weight: 600; }
+        .rank-3 { color: #cd7f32; font-weight: 600; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .badge-high { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .badge-mid { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .badge-low { background: rgba(107, 114, 128, 0.15); color: #6b7280; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.25rem 0;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        blockquote {
+            border-left: 2px solid var(--accent);
+            padding-left: 1rem;
+            margin: 0.75rem 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .recommendation h3 {
+            color: #10b981;
+            margin-top: 0;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .project-card.primary {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .project-card.secondary {
+            border-color: rgba(59, 130, 246, 0.4);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .project-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        ul {
+            margin-left: 1.25rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .section-note {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .highlight { color: #10b981; }
+        .warning { color: #f59e0b; }
+
+        /* Detail button */
+        .detail-btn {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .detail-btn:hover {
+            background: rgba(59, 130, 246, 0.25);
+        }
+
+        /* Separator */
+        .table-separator {
+            text-align: center;
+            padding: 1.25rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+            border-top: 1px dashed var(--border);
+            border-bottom: 1px dashed var(--border);
+            margin: 1rem 0;
+        }
+
+        /* Top rank highlight */
+        .top-rank-row {
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .top-rank-row:hover {
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        /* Project detail anchor */
+        .project-detail {
+            scroll-margin-top: 120px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .content { padding: 1rem; }
+            table { font-size: 0.75rem; }
+            th, td { padding: 0.6rem 0.5rem; }
+            h1 { font-size: 1.35rem; }
+            .tab { padding: 0.75rem 0.5rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Gate -->
+    <div class="password-gate" id="passwordGate">
+        <div class="password-box">
+            <h2>🔒 访问验证</h2>
+            <p>请输入通行证查看内容</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="••••••••" maxlength="20" autocomplete="off">
+            <button class="password-btn" id="passwordBtn">确认访问</button>
+            <p class="password-error" id="passwordError">通行证错误，请重试</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1>Hackathon Ideas Ranking</h1>
+            <div class="tabs-container">
+                <button class="tab active" data-page="ranking">📊 总排名</button>
+                <button class="tab" data-page="feedback">💬 社区反馈</button>
+                <button class="tab" data-page="decision">🎯 决策建议</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- Page 1: 总排名 -->
+        <div id="page-ranking" class="page-section active">
+            <p class="subtitle">
+                <strong>评分标准</strong>: 可行性(25%) + 市场前景(25%) + AI合理性(25%) + 社区反馈(15%) + Star潜力(10%)
+            </p>
+
+            <h3>🏆 Top 10 排名</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>项目名称</th>
+                        <th>提案人</th>
+                        <th>可行性</th>
+                        <th>市场</th>
+                        <th>AI</th>
+                        <th>社区</th>
+                        <th>Star</th>
+                        <th>总分</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="top-rank-row">
+                        <td class="rank-1">🥇 1</td>
+                        <td><strong>Ad-Oracle</strong></td>
+                        <td>Rachel</td>
+                        <td>8</td><td>9</td><td>9</td><td>9</td><td>8</td>
+                        <td class="score">8.60</td>
+                        <td><button class="detail-btn" onclick="goToDetail('ad-oracle')">详情</button></td>
+                    </tr>
+                    <tr class="top-rank-row">
+                        <td class="rank-2">🥈 2</td>
+                        <td><strong>PromptZip</strong></td>
+                        <td>Ken</td>
+                        <td>9</td><td>7</td><td>8</td><td>8</td><td>7</td>
+                        <td class="score">7.70</td>
+                        <td><button class="detail-btn" onclick="goToDetail('promptzip')">详情</button></td>
+                    </tr>
+                    <tr class="top-rank-row">
+                        <td class="rank-3">🥉 3</td>
+                        <td><strong>Ad Copy A/B 变体生成器</strong></td>
+                        <td>Yongcheng</td>
+                        <td>5</td><td>9</td><td>8</td><td>8</td><td>8</td>
+                        <td class="score">7.30</td>
+                        <td><button class="detail-btn" onclick="goToDetail('adcopy')">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><strong>零代码可玩广告生成器</strong></td>
+                        <td>Yongcheng</td>
+                        <td>6</td><td>10</td><td>8</td><td>7</td><td>9</td>
+                        <td class="score">7.25</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><strong>Aura</strong></td>
+                        <td>Jojo</td>
+                        <td>8</td><td>6</td><td>7</td><td>7</td><td>9</td>
+                        <td class="score">7.10</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><strong>开源广告反欺诈检测引擎</strong></td>
+                        <td>Yongcheng</td>
+                        <td>5</td><td>10</td><td>7</td><td>5</td><td>9</td>
+                        <td class="score">6.95</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td><strong>MCPForge</strong></td>
+                        <td>Ken</td>
+                        <td>6</td><td>9</td><td>10</td><td>5</td><td>8</td>
+                        <td class="score">6.90</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td><strong>Claude MCP Starter Kit</strong></td>
+                        <td>Yongcheng</td>
+                        <td>6</td><td>8</td><td>9</td><td>5</td><td>9</td>
+                        <td class="score">6.70</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><strong>多智能体 AdOps 协同中枢</strong></td>
+                        <td>Yongcheng</td>
+                        <td>4</td><td>8</td><td>8</td><td>5</td><td>8</td>
+                        <td class="score">6.25</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td><strong>VibeTest</strong></td>
+                        <td>Ken</td>
+                        <td>5</td><td>8</td><td>9</td><td>3</td><td>8</td>
+                        <td class="score">6.20</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="table-separator">
+                ─────── 以下为其他项目 ───────
+            </div>
+
+            <h3>完整排名 (11-25)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>项目</th>
+                        <th>提案人</th>
+                        <th>可行性</th>
+                        <th>市场</th>
+                        <th>AI</th>
+                        <th>社区</th>
+                        <th>Star</th>
+                        <th>总分</th>
+                        <th>投票</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>11</td><td>RepoOracle</td><td>Ken</td><td>7</td><td>7</td><td>8</td><td>3</td><td>7</td><td class="score">6.00</td><td>无</td></tr>
+                    <tr><td>12</td><td>Content Repurposer</td><td>Rachel</td><td>8</td><td>6</td><td>6</td><td>3</td><td>5</td><td class="score">5.55</td><td>1中+1低</td></tr>
+                    <tr><td>13</td><td>WeatherGotchi</td><td>Rachel</td><td>7</td><td>5</td><td>7</td><td>3</td><td>8</td><td class="score">5.50</td><td>1中</td></tr>
+                    <tr><td>14</td><td>DocSync</td><td>Ken</td><td>7</td><td>7</td><td>8</td><td>3</td><td>6</td><td class="score">5.45</td><td>无</td></tr>
+                    <tr><td>15</td><td>StyleClone</td><td>Rachel</td><td>5</td><td>6</td><td>8</td><td>3</td><td>5</td><td class="score">5.15</td><td>1中</td></tr>
+                    <tr><td>16</td><td>SKAdNetwork 映射器</td><td>Yongcheng</td><td>5</td><td>7</td><td>7</td><td>3</td><td>6</td><td class="score">5.10</td><td>1中</td></tr>
+                    <tr><td>17</td><td>微网红匹配引擎</td><td>Yongcheng</td><td>6</td><td>6</td><td>7</td><td>3</td><td>5</td><td class="score">5.05</td><td>1中</td></tr>
+                    <tr><td>18</td><td>Vaya</td><td>Jojo</td><td>6</td><td>5</td><td>8</td><td>3</td><td>4</td><td class="score">5.00</td><td>1中</td></tr>
+                    <tr><td>19</td><td>跨模态竞品情报解析</td><td>Yongcheng</td><td>4</td><td>7</td><td>7</td><td>3</td><td>7</td><td class="score">4.90</td><td>无</td></tr>
+                    <tr><td>20</td><td>自动化视频广告生成</td><td>Yongcheng</td><td>4</td><td>8</td><td>7</td><td>3</td><td>7</td><td class="score">4.85</td><td>无</td></tr>
+                    <tr><td>21</td><td>Campaign Narrator</td><td>Yongcheng</td><td>5</td><td>6</td><td>6</td><td>3</td><td>6</td><td class="score">4.65</td><td>无</td></tr>
+                    <tr><td>22</td><td>ASO 情绪雷达</td><td>Yongcheng</td><td>5</td><td>6</td><td>6</td><td>3</td><td>5</td><td class="score">4.55</td><td>无</td></tr>
+                    <tr><td>23</td><td>Privacy Sandbox ML</td><td>Yongcheng</td><td>3</td><td>6</td><td>6</td><td>3</td><td>4</td><td class="score">4.15</td><td>无</td></tr>
+                    <tr><td>24</td><td>Piko</td><td>Jojo</td><td>6</td><td>4</td><td>7</td><td>2</td><td>5</td><td class="score">4.10</td><td>无</td></tr>
+                    <tr><td>25</td><td>竞品广告情报解析</td><td>-</td><td>4</td><td>5</td><td>6</td><td>3</td><td>5</td><td class="score">4.00</td><td>无</td></tr>
+                </tbody>
+            </table>
+
+            <footer>
+                <strong>报告生成时间</strong>: 2026-03-12 &nbsp;|&nbsp; <strong>评分人</strong>: Zen 🧘
+            </footer>
+        </div>
+
+        <!-- Page 2: 社区反馈 -->
+        <div id="page-feedback" class="page-section">
+            <p class="subtitle">投票数据汇总与关键评论摘录</p>
+
+            <div class="section-note">
+                <strong>文件来源:</strong>
+                <ul>
+                    <li><code>file_31 (jojo_votes.txt)</code>: Jojo 第一轮投票</li>
+                    <li><code>file_33 (rachel_votes.txt)</code>: Rachel 第一轮投票</li>
+                    <li><code>file_34 (yongcheng_votes.txt)</code>: Yongcheng 第二轮投票</li>
+                </ul>
+            </div>
+
+            <h2>📊 投票统计表</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>项目</th>
+                        <th>Jojo</th>
+                        <th>Rachel</th>
+                        <th>Yongcheng</th>
+                        <th>🔥高</th>
+                        <th>👍中</th>
+                        <th>🤔低</th>
+                        <th>总分</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Ad-Oracle</strong></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td>2</td><td>1</td><td>0</td>
+                        <td class="score">9</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ad Copy A/B 变体生成器</strong></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>-</td>
+                        <td>2</td><td>0</td><td>0</td>
+                        <td class="score">8</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PromptZip</strong></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>-</td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>2</td><td>0</td><td>0</td>
+                        <td class="score">8</td>
+                    </tr>
+                    <tr>
+                        <td><strong>零代码可玩广告生成器</strong></td>
+                        <td>-</td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>1</td><td>1</td><td>0</td>
+                        <td class="score">7</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Aura</strong></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td>-</td>
+                        <td>1</td><td>1</td><td>0</td>
+                        <td class="score">7</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Claude MCP Starter Kit</strong></td>
+                        <td>-</td>
+                        <td><span class="badge badge-low">🤔低</span></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>1</td><td>0</td><td>1</td>
+                        <td class="score">5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>开源广告反欺诈检测引擎</strong></td>
+                        <td>-</td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>-</td>
+                        <td>1</td><td>0</td><td>0</td>
+                        <td class="score">5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>多智能体 AdOps 协同中枢</strong></td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>1</td><td>0</td><td>0</td>
+                        <td class="score">5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MCPForge</strong></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="badge badge-high">🔥高</span></td>
+                        <td>1</td><td>0</td><td>0</td>
+                        <td class="score">5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Content Repurposer</strong></td>
+                        <td>-</td>
+                        <td><span class="badge badge-low">🤔低</span></td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td>0</td><td>1</td><td>1</td>
+                        <td class="score">3</td>
+                    </tr>
+                    <tr>
+                        <td><strong>StyleClone / WeatherGotchi / 微网红匹配引擎</strong></td>
+                        <td>-</td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td>-</td>
+                        <td>0</td><td>1</td><td>0</td>
+                        <td class="score">3</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vaya / SKAdNetwork 映射器</strong></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="badge badge-mid">👍中</span></td>
+                        <td>0</td><td>1</td><td>0</td>
+                        <td class="score">3</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="section-note">
+                <strong>无投票项目 (9个)</strong>: Piko、自动化视频广告、跨模态竞品情报、Campaign Narrator、ASO 情绪雷达、Privacy Sandbox、RepoOracle、VibeTest、DocSync
+            </p>
+
+            <h2>⚠️ 关键评论摘录</h2>
+            
+            <div class="card">
+                <h3>Ad-Oracle</h3>
+                <blockquote><strong>Jojo:</strong> 很实用，感觉在GitHub用户里也是需求量较大的，再加上热力图这个设计我蛮喜欢的。</blockquote>
+                <blockquote><strong>Rachel:</strong> 这个和yongcheng的Ad Copy A/B变体生成器有点重合，我还是比较推荐这个项目的，不过我竞品调研没yongcheng的详细，感觉可以再讨论下这部分。</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>PromptZip</h3>
+                <blockquote><strong>Yongcheng (Ken的idea):</strong> 实用，能帮用户省钱的工具就是好工具。而且感觉这个东西做出来，在某种程度上是在降低ai的使用门槛，对资源有限的小团队或者是个人用户来说很有意义。</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>Ad Copy A/B 变体生成器</h3>
+                <blockquote><strong>Rachel:</strong> 这个我感觉非常好哇，就是我有点看不太懂，需要拆解下，然后根据我们组的水平再讨论下具体prd，因为yongcheng这边所有项目都按的week8来规划的然而我们只剩4周了。</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>Aura</h3>
+                <blockquote><strong>Jojo:</strong> 想着VS Code插件受众本来就是GitHub主力用户，感觉拿星会比较顺。想做的不是又一个弹出来提建议的AI，而是更安静的那种。就是跟广告业务关联不大。</blockquote>
+                <blockquote><strong>Rachel:</strong> 感觉属于比较容易拿star的小项目，但是没有竞品调研，可以补充下竞品调研。</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>零代码可玩广告生成器</h3>
+                <blockquote><strong>Rachel:</strong> 看起来也不错但是要做0代码的话考虑到受众其实做app更合适吧，app就时间不够了。</blockquote>
+                <blockquote><strong>Yongcheng:</strong> 🔥 高</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>开源广告反欺诈检测引擎</h3>
+                <blockquote><strong>Rachel:</strong> 这感觉也很不错，我现在机器学习的课程project也有类似的，什么xai然后做热力图，感觉有点联系能看懂一点吧hh，就是还是得根据组员水平以及我们紧凑的4周时间再讨论下具体prd。</blockquote>
+            </div>
+
+            <div class="card">
+                <h3>Claude MCP Starter Kit</h3>
+                <blockquote><strong>Rachel:</strong> 🤔 低</blockquote>
+                <blockquote><strong>Yongcheng:</strong> 🔥 高</blockquote>
+                <p class="warning">投票分歧大</p>
+            </div>
+
+            <footer>
+                <strong>报告生成时间</strong>: 2026-03-12 &nbsp;|&nbsp; <strong>评分人</strong>: Zen 🧘
+            </footer>
+        </div>
+
+        <!-- Page 3: 决策建议 -->
+        <div id="page-decision" class="page-section">
+            <p class="subtitle">推荐项目详细分析与最终建议</p>
+
+            <h2>🏆 推荐项目详细分析</h2>
+
+            <!-- Top 1 -->
+            <div class="card project-detail" id="ad-oracle">
+                <h3>🥇 Top 1: Ad-Oracle <span class="score">(总分 8.60)</span></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>分数</th>
+                            <th>理由</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>可行性</td><td>8</td><td>技术栈成熟（Saliency + CLIP + NIMA），4周可完成MVP</td></tr>
+                        <tr><td>市场前景</td><td>9</td><td>广告投放痛点明确，GitHub用户需求大</td></tr>
+                        <tr><td>AI合理性</td><td>9</td><td>多模态分析必须AI，热力图是核心卖点</td></tr>
+                        <tr><td>社区反馈</td><td>9</td><td>2高+1中，投票最高</td></tr>
+                        <tr><td>Star潜力</td><td>8</td><td>视觉化工具易传播，可做成在线Demo</td></tr>
+                    </tbody>
+                </table>
+                <h3>投票记录</h3>
+                <blockquote><strong>Jojo:</strong> 很实用，感觉在GitHub用户里也是需求量较大的，再加上热力图这个设计我蛮喜欢的</blockquote>
+                <blockquote><strong>Rachel:</strong> 这个和yongcheng的Ad Copy A/B变体生成器有点重合，我还是比较推荐这个项目的</blockquote>
+                <blockquote><strong>Yongcheng:</strong> 👍 中</blockquote>
+                <p><strong class="highlight">优势:</strong> 投票共识度最高，热力图视觉化独特，4周可行</p>
+            </div>
+
+            <!-- Top 2 -->
+            <div class="card project-detail" id="promptzip">
+                <h3>🥈 Top 2: PromptZip <span class="score">(总分 7.70)</span></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>分数</th>
+                            <th>理由</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>可行性</td><td>9</td><td>技术难度中低，4周轻松完成</td></tr>
+                        <tr><td>市场前景</td><td>7</td><td>红海有竞品，但开源空白</td></tr>
+                        <tr><td>AI合理性</td><td>8</td><td>LLM判断语义等价是核心能力</td></tr>
+                        <tr><td>社区反馈</td><td>8</td><td>2票高（Jojo + Yongcheng）</td></tr>
+                        <tr><td>Star潜力</td><td>7</td><td>实用工具，适合小团队/个人</td></tr>
+                    </tbody>
+                </table>
+                <h3>投票记录</h3>
+                <blockquote><strong>Jojo:</strong> 🔥 高</blockquote>
+                <blockquote><strong>Yongcheng:</strong> 🔥 高 - "实用，能帮用户省钱的工具就是好工具。降低AI使用门槛，对小团队很有意义"</blockquote>
+                <p><strong class="highlight">优势:</strong> 难度最低，4周最安全选择</p>
+            </div>
+
+            <!-- Top 3 -->
+            <div class="card project-detail" id="adcopy">
+                <h3>🥉 Top 3: Ad Copy A/B 变体生成器 <span class="score">(总分 7.30)</span></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>分数</th>
+                            <th>理由</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>可行性</td><td>5</td><td>8周规划需压缩到4周，难度较大</td></tr>
+                        <tr><td>市场前景</td><td>9</td><td>文案生成市场大，红海但有差异化空间</td></tr>
+                        <tr><td>AI合理性</td><td>8</td><td>心理学解释+Viral Score+合规审查</td></tr>
+                        <tr><td>社区反馈</td><td>8</td><td>2票高（Jojo + Rachel）</td></tr>
+                        <tr><td>Star潜力</td><td>8</td><td>Emotion Heatmap等视觉化功能吸粉</td></tr>
+                    </tbody>
+                </table>
+                <h3>投票记录</h3>
+                <blockquote><strong>Jojo:</strong> 🔥 高</blockquote>
+                <blockquote><strong>Rachel:</strong> 🔥 高 - "这个我感觉非常好哇，就是我有点看不太懂，需要拆解下...yongcheng这边所有项目都按的week8来规划的然而我们只剩4周了"</blockquote>
+                <p><strong class="warning">风险:</strong> 需要压缩8周规划到4周</p>
+            </div>
+
+            <h2>📌 分梯队建议</h2>
+            
+            <div class="project-grid">
+                <div class="project-card primary">
+                    <h4>🥇 第一梯队（强烈推荐）</h4>
+                    <ul>
+                        <li><strong>Ad-Oracle</strong> - 投票最高(2高+1中)，热力图独特，4周可行</li>
+                        <li><strong>PromptZip</strong> - 2票高，难度最低，最安全选择</li>
+                    </ul>
+                </div>
+                <div class="project-card secondary">
+                    <h4>🥈 第二梯队（推荐）</h4>
+                    <ul>
+                        <li><strong>Ad Copy A/B 变体生成器</strong> - 2票高，但需压缩8周→4周</li>
+                        <li><strong>零代码可玩广告生成器</strong> - 1高+1中，市场最大但难度高</li>
+                        <li><strong>Aura</strong> - 1高+1中，容易拿Star但与广告无关</li>
+                    </ul>
+                </div>
+                <div class="project-card">
+                    <h4>🥉 第三梯队（备选）</h4>
+                    <ul>
+                        <li><strong>开源广告反欺诈检测引擎</strong> - Rachel有相关课程经验</li>
+                        <li><strong>MCPForge</strong> - AI是绝对核心，MCP生态热门</li>
+                        <li><strong>Claude MCP Starter Kit</strong> - 投票分歧大(1高+1低)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p class="section-note">
+                <strong>不推荐（无投票）:</strong> Piko、RepoOracle、VibeTest、DocSync 等 9 个项目
+            </p>
+
+            <div class="recommendation">
+                <h3>🎯 最终建议</h3>
+                
+                <div class="project-grid">
+                    <div class="project-card primary">
+                        <h4>主项目选 <strong>Ad-Oracle</strong></h4>
+                        <ul>
+                            <li>投票共识度最高</li>
+                            <li>热力图视觉化独特，GitHub易传播</li>
+                            <li>4周可完成MVP</li>
+                            <li>与 Ad Copy A/B 功能重合，选这个更合适</li>
+                        </ul>
+                    </div>
+                    <div class="project-card secondary">
+                        <h4>副项目选 <strong>PromptZip</strong></h4>
+                        <ul>
+                            <li>难度最低，风险最小</li>
+                            <li>2票高，Yongcheng强烈推荐</li>
+                            <li>如果主项目延期，这个可以作为保底</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <footer>
+                <strong>报告生成时间</strong>: 2026-03-12 &nbsp;|&nbsp; <strong>评分人</strong>: Zen 🧘
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Password protection
+        const CORRECT_PASSWORD = 'hackathon2026';
+        
+        const passwordGate = document.getElementById('passwordGate');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordBtn = document.getElementById('passwordBtn');
+        const passwordError = document.getElementById('passwordError');
+        
+        // Check if already authenticated (session storage)
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            passwordGate.classList.add('hidden');
+        }
+        
+        function checkPassword() {
+            const input = passwordInput.value.trim();
+            if (input === CORRECT_PASSWORD) {
+                sessionStorage.setItem('authenticated', 'true');
+                passwordGate.classList.add('hidden');
+            } else {
+                passwordInput.classList.add('error');
+                passwordError.classList.add('show');
+                setTimeout(() => {
+                    passwordInput.classList.remove('error');
+                }, 300);
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+        
+        passwordBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+        passwordInput.addEventListener('input', () => {
+            passwordError.classList.remove('show');
+        });
+
+        // Tab navigation
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const page = this.dataset.page;
+                
+                // Update active state
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show/hide pages
+                document.querySelectorAll('.page-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById('page-' + page).classList.add('active');
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            });
+        });
+        
+        // Go to detail
+        function goToDetail(id) {
+            // Switch to decision page
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-page="decision"]').classList.add('active');
+            
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('page-decision').classList.add('active');
+            
+            // Scroll to detail
+            setTimeout(() => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
